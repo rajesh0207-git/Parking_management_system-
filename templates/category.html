@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>Category Management</h2>
+
+<div class="row mt-4">
+
+    <!-- 🔹 Add Category Form -->
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h4>Add Category</h4>
+
+            <form method="POST">
+                {% csrf_token %}
+                
+                <label>Category Name</label>
+                <input type="text" name="name" class="form-control mb-2" required>
+
+                <label>Parking Charge (₹ per hour)</label>
+                <input type="number" name="charge" class="form-control mb-3" required>
+
+                <button class="btn btn-primary w-100">Add Category</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 🔹 Category List -->
+    <div class="col-md-8">
+        <div class="card p-3">
+            <h4>Category List</h4>
+
+            <table class="table table-bordered mt-3">
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Charge</th>
+                    <th>Action</th>
+                </tr>
+
+                {% for c in categories %}
+                <tr>
+                    <td>{{ c.id }}</td>
+                    <td>{{ c.name }}</td>
+                    <td>₹ {{ c.charge }}</td>
+                    <td>
+                       <a href="{% url 'edit_category' c.id %}" class="btn btn-warning btn-sm">Edit</a>
+                       <a href="{% url 'delete_category' c.id %}" class="btn btn-danger btn-sm">Delete</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center">No Categories Found</td>
+                </tr>
+                {% endfor %}
+
+            </table>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

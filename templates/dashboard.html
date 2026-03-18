@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>Dashboard</h2>
+
+<!-- 🔥 TOP CARDS -->
+<div class="row mt-4">
+
+    <div class="col-md-3">
+        <div class="card bg-primary text-white p-3 text-center">
+            <h5>Total</h5>
+            <h3>{{ total }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card bg-success text-white p-3 text-center">
+            <h5>Parked</h5>
+            <h3>{{ parked }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card bg-danger text-white p-3 text-center">
+            <h5>Exited</h5>
+            <h3>{{ exited }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card bg-warning text-dark p-3 text-center">
+            <h5>Revenue 💰</h5>
+            <h3>₹ {{ total_revenue }}</h3>
+        </div>
+    </div>
+
+</div>
+
+<!-- 📊 CHARTS ROW -->
+<div class="row mt-5">
+
+    <!-- Category Chart -->
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h5>Vehicles by Category</h5>
+            <canvas id="categoryChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Status Chart -->
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h5>Parking Status</h5>
+            <canvas id="statusChart"
+                    data-parked="{{ parked }}"
+                    data-exited="{{ exited }}">
+            </canvas>
+        </div>
+    </div>
+
+</div>
+
+<!-- 💰 REVENUE CHART -->
+<div class="row mt-5">
+
+    <div class="col-md-12">
+        <div class="card p-3">
+            <h5>Revenue by Category</h5>
+            <canvas id="revenueChart"></canvas>
+        </div>
+    </div>
+
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    // 📊 CATEGORY CHART
+    const categoryLabels = JSON.parse('{{ category_names|escapejs }}');
+    const categoryData = JSON.parse('{{ category_counts|escapejs }}');
+
+    new Chart(document.getElementById('categoryChart'), {
+        type: 'bar',
+        data: {
+            labels: categoryLabels,
+            datasets: [{
+                label: 'Vehicles',
+                data: categoryData,
+                backgroundColor: [
+                    '#007bff', '#28a745', '#ffc107',
+                    '#dc3545', '#6f42c1', '#fd7e14'
+                ]
+            }]
+        }
+    });
+
+    // 🥧 STATUS CHART
+    const statusCtx = document.getElementById('statusChart');
+    const parked = parseInt(statusCtx.dataset.parked) || 0;
+    const exited = parseInt(statusCtx.dataset.exited) || 0;
+
+    new Chart(statusCtx, {
+        type: 'pie',
+        data: {
+            labels: ['Parked', 'Exited'],
+            datasets: [{
+                data: [parked, exited]
+            }]
+        }
+    });
+
+    // 💰 REVENUE CHART
+    const revenueLabels = JSON.parse('{{ revenue_labels|escapejs }}');
+    const revenueData = JSON.parse('{{ revenue_values|escapejs }}');
+
+    new Chart(document.getElementById('revenueChart'), {
+        type: 'bar',
+        data: {
+            labels: revenueLabels,
+            datasets: [{
+                label: 'Revenue ₹',
+                data: revenueData,
+                backgroundColor: [
+                    '#28a745', '#007bff', '#ffc107',
+                    '#dc3545', '#6f42c1'
+                ]
+            }]
+        }
+    });
+
+    function updateDashboard() {
+
+    fetch('/dashboard-data/')
+    .then(response => response.json())
+    .then(data => {
+
+        // 🔥 Update cards
+        document.getElementById('total').innerText = data.total;
+        document.getElementById('parked').innerText = data.parked;
+        document.getElementById('exited').innerText = data.exited;
+        document.getElementById('revenue').innerText = '₹ ' + data.total_revenue;
+
+        // 🔥 Update charts
+
+        // Category chart
+        categoryChart.data.labels = data.category_names;
+        categoryChart.data.datasets[0].data = data.category_counts;
+        categoryChart.update();
+
+        // Revenue chart
+        revenueChart.data.datasets[0].data = data.revenue_values;
+        revenueChart.update();
+
+        // Status chart
+        statusChart.data.datasets[0].data = [data.parked, data.exited];
+        statusChart.update();
+
+    });
+
+}
+
+// 🔄 Auto refresh every 5 seconds
+setInterval(updateDashboard, 5000);
+
+});
+
+</script>
+
+{% endblock %}

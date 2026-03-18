@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>Vehicle List</h2>
+
+<!-- 🔍 Search & Filter -->
+<form method="GET" class="row g-2 mb-3">
+
+    <div class="col-md-3">
+        <input type="text" name="q" class="form-control" placeholder="Search Vehicle Number">
+    </div>
+
+    <div class="col-md-3">
+        <select name="category" class="form-control">
+            <option value="">All Categories</option>
+            {% for c in categories %}
+                <option value="{{ c.id }}">{{ c.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <select name="status" class="form-control">
+            <option value="">All Status</option>
+            <option value="parked">Parked</option>
+            <option value="exited">Exited</option>
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <button class="btn btn-primary w-100">Search</button>
+    </div>
+
+</form>
+
+<!-- 🚗 Vehicle Table -->
+<table class="table table-bordered">
+<tr>
+    <th>Number</th>
+    <th>Category</th>
+    <th>Entry</th>
+    <th>Status</th>
+    <th>Action</th>
+</tr>
+
+{% for v in vehicles %}
+<tr>
+    <td>{{ v.number }}</td>
+    <td>{{ v.category }}</td>
+    <td>{{ v.entry_time }}</td>
+
+    <td>
+        {% if v.status %}
+            <span class="badge bg-success">Parked</span>
+        {% else %}
+            <span class="badge bg-danger">Exited</span>
+        {% endif %}
+    </td>
+
+    <td>
+        {% if v.status %}
+            <a href="{% url 'vehicle_exit' v.id %}" class="btn btn-danger btn-sm">Exit</a>
+        {% else %}
+            -
+        {% endif %}
+    </td>
+</tr>
+{% endfor %}
+
+</table>
+
+{% endblock %}

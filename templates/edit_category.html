@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>Edit Category</h2>
+
+<form method="POST" class="mt-4">
+    {% csrf_token %}
+
+    <div class="mb-3">
+        <label>Category Name</label>
+        <input type="text" name="name" class="form-control" value="{{ category.name }}" required>
+    </div>
+
+    <div class="mb-3">
+        <label>Charge per Hour</label>
+        <input type="number" name="charge" class="form-control" value="{{ category.charge }}" required>
+    </div>
+
+    <button class="btn btn-success">Update</button>
+    <a href="{% url 'category' %}" class="btn btn-secondary">Cancel</a>
+
+</form>
+
+{% endblock %}

@@ -1,0 +1,28 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Reports</h2>
+
+<form method="get">
+    From: <input type="date" name="from">
+    To: <input type="date" name="to">
+    <button class="btn btn-primary">Filter</button>
+</form>
+
+<table class="table mt-3">
+<tr>
+    <th>Vehicle</th>
+    <th>Entry</th>
+    <th>Exit</th>
+</tr>
+
+{% for v in vehicles %}
+<tr>
+    <td>{{ v.number }}</td>
+    <td>{{ v.entry_time }}</td>
+    <td>{{ v.exit_time }}</td>
+</tr>
+{% endfor %}
+</table>
+{% endblock %}

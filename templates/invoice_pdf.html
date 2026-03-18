@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="card p-4">
+
+    <h2 class="text-center">🧾 Parking Invoice</h2>
+    <hr>
+
+    <h5>Vehicle Details</h5>
+    <p><strong>Vehicle Number:</strong> {{ vehicle.vehicle_number }}</p>
+    <p><strong>Category:</strong> {{ vehicle.category.name }}</p>
+
+    <hr>
+
+    <h5>Time Details</h5>
+    <p><strong>Entry:</strong> {{ vehicle.entry_time }}</p>
+    <p><strong>Exit:</strong> {{ vehicle.exit_time }}</p>
+    <p><strong>Duration:</strong> {{ duration }}</p>
+
+    <hr>
+
+    <h5>Billing</h5>
+    <p><strong>Total Hours:</strong> {{ hours }}</p>
+    <p><strong>Charge per Hour:</strong> ₹{{ vehicle.category.charge }}</p>
+
+    <h3 class="text-success">
+        Total Amount: ₹{{ vehicle.total_amount }}
+    </h3>
+
+    <hr>
+</div>
+
+{% endblock %}  

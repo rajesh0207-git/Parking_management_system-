@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>Vehicle Exit & Billing</h2>
+
+<div class="card p-4 mt-3">
+
+    <h4>Vehicle Details</h4>
+
+    <p><strong>Vehicle Number:</strong> {{ vehicle.number }}</p>
+    <p><strong>Category:</strong> {{ vehicle.category }}</p>
+    <p><strong>Entry Time:</strong> {{ vehicle.entry_time|date:"d M Y, h:i A" }}</p>
+    <p><strong>Exit Time:</strong> {% now "d M Y, h:i A" %}</p>
+
+    <hr>
+
+    <h4>Billing Details</h4>
+
+    <p><strong>Duration:</strong> {{ duration }}</p>
+    <p><strong>Total Hours:</strong> {{ hours }}</p>
+    <p><strong>Charge per Hour:</strong> ₹ {{ charge_per_hour }}</p>
+
+    <h3 class="text-success">Total Amount: ₹ {{ total_amount }}</h3>
+
+    <hr>
+
+    <form method="POST">
+        {% csrf_token %}
+        <button class="btn btn-danger">Confirm Exit & Generate Bill</button>
+        <a href="{% url 'vehicle_list' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+
+</div>
+
+{% endblock %}
